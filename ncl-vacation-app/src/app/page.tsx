@@ -1,5 +1,5 @@
-import { saveTripSettings } from "@/app/actions";
-import { Bar, Card, Field, Kpi, SectionTitle } from "@/components/ui";
+import Link from "next/link";
+import { Bar, Card, Kpi, SectionTitle } from "@/components/ui";
 import { money } from "@/lib/money";
 import { categoryPaid, categorySpend, listOf, loadTrip } from "@/lib/trip";
 
@@ -9,19 +9,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      <Card>
-        <SectionTitle>Budget inputs</SectionTitle>
-        <form action={saveTripSettings} className="grid gap-3 md:grid-cols-2">
-          <Field label="Trip name" name="tripName" defaultValue={trip.settings.tripName} />
-          <Field label="Overall vacation budget" name="overallBudget" type="number" step="0.01" defaultValue={trip.settings.overallBudget} />
-          <Field label="Liz vacation budget" name="lizBudget" type="number" step="0.01" defaultValue={trip.settings.lizBudget} />
-          <Field label="Bryce vacation budget" name="bryceBudget" type="number" step="0.01" defaultValue={trip.settings.bryceBudget} />
-          <button className="btn md:col-span-2" type="submit">
-            Save budgets
-          </button>
-        </form>
-      </Card>
-
+      <SectionTitle className="">Vacation Overview</SectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Trip cost" value={money(trip.totals.current)} />
         <Kpi label="Paid to vendors" value={money(trip.totals.paid)} />
@@ -29,25 +17,28 @@ export default async function DashboardPage() {
         <Kpi label="Not yet booked" value={money(trip.totals.notBooked)} />
       </div>
 
-      <Card className="bg-sand">
-        <SectionTitle>Who owes whom · vacation only</SectionTitle>
-        {trip.totals.remainingLizOwesBryce === 0 && trip.totals.remainingBryceOwesLiz === 0 ? (
-          <>
-            <p className="text-3xl font-bold text-navy">All settled</p>
-            <p className="mt-1 text-sm text-muted">Neither person owes the other.</p>
-          </>
-        ) : trip.totals.net === 0 ? (
-          <>
-            <p className="text-3xl font-bold text-navy">Even</p>
-            <p className="mt-1 text-sm text-muted">Opposing vacation balances cancel out.</p>
-          </>
-        ) : (
-          <>
-            <p className="text-sm font-medium text-muted">{trip.totals.net < 0 ? "Bryce owes Liz" : "Liz owes Bryce"}</p>
-            <p className="mt-1 text-4xl font-bold tracking-tight text-navy">{money(Math.abs(trip.totals.net))}</p>
-          </>
-        )}
-      </Card>
+      <Link href="/balances" className="block">
+        <Card className="bg-sand">
+          <SectionTitle>Who owes whom · vacation only</SectionTitle>
+          {trip.totals.remainingLizOwesBryce === 0 && trip.totals.remainingBryceOwesLiz === 0 ? (
+            <>
+              <p className="text-3xl font-bold text-navy">All settled</p>
+              <p className="mt-1 text-sm text-muted">Neither person owes the other.</p>
+            </>
+          ) : trip.totals.net === 0 ? (
+            <>
+              <p className="text-3xl font-bold text-navy">Even</p>
+              <p className="mt-1 text-sm text-muted">Opposing vacation balances cancel out.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-muted">{trip.totals.net < 0 ? "Bryce owes Liz" : "Liz owes Bryce"}</p>
+              <p className="mt-1 text-4xl font-bold tracking-tight text-navy">{money(Math.abs(trip.totals.net))}</p>
+            </>
+          )}
+          <p className="mt-3 text-sm font-bold text-teal">View breakdown</p>
+        </Card>
+      </Link>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Liz savings" value={money(trip.totals.lizSaved)} />

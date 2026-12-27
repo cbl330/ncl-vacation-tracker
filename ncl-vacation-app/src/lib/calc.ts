@@ -130,6 +130,43 @@ export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]
   };
 }
 
+export type ExpenseDebt = {
+  debtor: "Liz" | "Bryce";
+  creditor: "Liz" | "Bryce";
+  original: number;
+  settled: number;
+  remaining: number;
+};
+
+export function expenseDebt(expense: ComputedExpense): ExpenseDebt | null {
+  if (expense.bryceOwesLiz > 0) {
+    return {
+      debtor: "Bryce",
+      creditor: "Liz",
+      original: expense.bryceOwesLiz,
+      settled: Math.min(expense.settled, expense.bryceOwesLiz),
+      remaining: expense.remainingBryceOwesLiz,
+    };
+  }
+  if (expense.lizOwesBryce > 0) {
+    return {
+      debtor: "Liz",
+      creditor: "Bryce",
+      original: expense.lizOwesBryce,
+      settled: Math.min(expense.settled, expense.lizOwesBryce),
+      remaining: expense.remainingLizOwesBryce,
+    };
+  }
+  return null;
+}
+
+export function settlementApplies(expense: ComputedExpense, settlement: SettlementRow): boolean {
+  if (settlement.expenseId !== expense.id) return false;
+  if (expense.bryceOwesLiz > 0) return settlement.providedBy === "Bryce";
+  if (expense.lizOwesBryce > 0) return settlement.providedBy === "Liz";
+  return false;
+}
+
 export function settleText(remainingLizOwesBryce: number, remainingBryceOwesLiz: number): string {
   if (remainingLizOwesBryce === 0 && remainingBryceOwesLiz === 0) {
     return "All settled. Neither person owes the other.";
