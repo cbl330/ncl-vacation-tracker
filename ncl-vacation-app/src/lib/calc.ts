@@ -63,11 +63,10 @@ export function splitEvenly(cost: number): { liz: number; bryce: number } {
 }
 
 export function expenseShares(expense: ExpenseRow, cost = workingCost(expense)): { liz: number; bryce: number } {
-  if (expense.responsible === "Both") {
-    if (!expense.description || expense.bookingStatus === "Cancelled") return { liz: 0, bryce: 0 };
-    return splitEvenly(cost);
-  }
-  return { liz: num(expense.lizResponsibility), bryce: num(expense.bryceResponsibility) };
+  if (!expense.description || expense.bookingStatus === "Cancelled") return { liz: 0, bryce: 0 };
+  if (expense.responsible === "Liz") return { liz: cost, bryce: 0 };
+  if (expense.responsible === "Bryce") return { liz: 0, bryce: cost };
+  return splitEvenly(cost);
 }
 
 export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]): ComputedExpense {
@@ -75,9 +74,9 @@ export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]
   const shares = expenseShares(expense, cost);
   const lizResp = shares.liz;
   const bryceResp = shares.bryce;
-  const lizPaid = num(expense.lizPaid);
-  const brycePaid = num(expense.brycePaid);
-  const unassigned = num(expense.unassignedPaid);
+  const lizPaid = expense.responsible === "Bryce" ? 0 : num(expense.lizPaid);
+  const brycePaid = expense.responsible === "Liz" ? 0 : num(expense.brycePaid);
+  const unassigned = expense.responsible === "Both" ? num(expense.unassignedPaid) : 0;
   const totalPaid = expense.description ? lizPaid + brycePaid + unassigned : 0;
   const remainingDue = expense.description ? Math.max(0, cost - totalPaid) : 0;
   const bryceOwesLiz = expense.description
@@ -116,6 +115,9 @@ export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]
     ...expense,
     lizResponsibility: shares.liz.toFixed(2),
     bryceResponsibility: shares.bryce.toFixed(2),
+    lizPaid: expense.responsible === "Bryce" ? null : expense.lizPaid,
+    brycePaid: expense.responsible === "Liz" ? null : expense.brycePaid,
+    unassignedPaid: expense.responsible === "Both" ? expense.unassignedPaid : null,
     workingCost: cost,
     totalPaid,
     remainingDue,

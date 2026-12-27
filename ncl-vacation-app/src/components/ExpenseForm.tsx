@@ -40,9 +40,13 @@ type ExpenseFormProps = {
 export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
   const [cost, setCost] = useState(recordedCost(expense ?? { estimated: null, actual: null }) ?? "");
   const [responsible, setResponsible] = useState(expense?.responsible ?? "Both");
-  const [lizResponsibility, setLizResponsibility] = useState(expense?.lizResponsibility ?? "");
-  const [bryceResponsibility, setBryceResponsibility] = useState(expense?.bryceResponsibility ?? "");
+  const [lizPaid, setLizPaid] = useState(expense?.lizPaid ?? "");
+  const [brycePaid, setBrycePaid] = useState(expense?.brycePaid ?? "");
+  const [unassignedPaid, setUnassignedPaid] = useState(expense?.unassignedPaid ?? "");
   const both = responsible === "Both";
+  const lizOnly = responsible === "Liz";
+  const bryceOnly = responsible === "Bryce";
+  const fullCost = cost === "" ? "" : num(cost).toFixed(2);
   const split = both && cost !== "" ? splitEvenly(num(cost)) : null;
 
   return (
@@ -61,27 +65,42 @@ export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
         value={responsible}
         onChange={setResponsible}
       />
-      <Field
-        label="Liz responsibility"
-        name="lizResponsibility"
-        type="number"
-        step="0.01"
-        value={both ? (split ? split.liz.toFixed(2) : "") : lizResponsibility}
-        onChange={both ? undefined : setLizResponsibility}
-        readOnly={both}
-      />
-      <Field
-        label="Bryce responsibility"
-        name="bryceResponsibility"
-        type="number"
-        step="0.01"
-        value={both ? (split ? split.bryce.toFixed(2) : "") : bryceResponsibility}
-        onChange={both ? undefined : setBryceResponsibility}
-        readOnly={both}
-      />
-      <Field label="Liz paid" name="lizPaid" type="number" step="0.01" defaultValue={expense?.lizPaid} />
-      <Field label="Bryce paid" name="brycePaid" type="number" step="0.01" defaultValue={expense?.brycePaid} />
-      <Field label="Unassigned paid" name="unassignedPaid" type="number" step="0.01" defaultValue={expense?.unassignedPaid} />
+      {lizOnly || both ? (
+        <Field
+          label="Liz responsibility"
+          name="lizResponsibility"
+          type="number"
+          step="0.01"
+          value={lizOnly ? fullCost : split ? split.liz.toFixed(2) : ""}
+          readOnly
+        />
+      ) : null}
+      {bryceOnly || both ? (
+        <Field
+          label="Bryce responsibility"
+          name="bryceResponsibility"
+          type="number"
+          step="0.01"
+          value={bryceOnly ? fullCost : split ? split.bryce.toFixed(2) : ""}
+          readOnly
+        />
+      ) : null}
+      {lizOnly || both ? (
+        <Field label="Liz paid" name="lizPaid" type="number" step="0.01" value={lizPaid} onChange={setLizPaid} />
+      ) : null}
+      {bryceOnly || both ? (
+        <Field label="Bryce paid" name="brycePaid" type="number" step="0.01" value={brycePaid} onChange={setBrycePaid} />
+      ) : null}
+      {both ? (
+        <Field
+          label="Unassigned paid"
+          name="unassignedPaid"
+          type="number"
+          step="0.01"
+          value={unassignedPaid}
+          onChange={setUnassignedPaid}
+        />
+      ) : null}
       <SelectField label="Booking status" name="bookingStatus" options={lists.booking} defaultValue={expense?.bookingStatus ?? "Not Booked"} />
       <SelectField label="Payment status" name="paymentStatus" options={lists.payment} defaultValue={expense?.paymentStatus ?? "Not Paid"} />
       <Field label="Due date" name="dueDate" type="date" defaultValue={expense?.dueDate} />

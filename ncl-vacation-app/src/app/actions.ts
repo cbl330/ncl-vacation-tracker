@@ -17,8 +17,10 @@ function money(form: FormData, key: string) {
   return value === "" ? null : Number(value).toFixed(2);
 }
 
-function evenShares(cost: string | null) {
+function responsibilityShares(responsible: string, cost: string | null) {
   if (cost === null) return { liz: null, bryce: null };
+  if (responsible === "Liz") return { liz: cost, bryce: "0.00" };
+  if (responsible === "Bryce") return { liz: "0.00", bryce: cost };
   const split = splitEvenly(Number(cost));
   return { liz: split.liz.toFixed(2), bryce: split.bryce.toFixed(2) };
 }
@@ -52,7 +54,7 @@ export async function saveExpense(form: FormData) {
   const id = Number(text(form, "id"));
   const cost = money(form, "cost");
   const responsible = text(form, "responsible") || "Both";
-  const bothShares = responsible === "Both" ? evenShares(cost) : null;
+  const shares = responsibilityShares(responsible, cost);
   const values = {
     description: text(form, "description"),
     category: text(form, "category"),
@@ -60,11 +62,11 @@ export async function saveExpense(form: FormData) {
     estimated: cost,
     actual: cost,
     responsible,
-    lizResponsibility: bothShares ? bothShares.liz : money(form, "lizResponsibility"),
-    bryceResponsibility: bothShares ? bothShares.bryce : money(form, "bryceResponsibility"),
-    lizPaid: money(form, "lizPaid"),
-    brycePaid: money(form, "brycePaid"),
-    unassignedPaid: money(form, "unassignedPaid"),
+    lizResponsibility: shares.liz,
+    bryceResponsibility: shares.bryce,
+    lizPaid: responsible === "Bryce" ? null : money(form, "lizPaid"),
+    brycePaid: responsible === "Liz" ? null : money(form, "brycePaid"),
+    unassignedPaid: responsible === "Both" ? money(form, "unassignedPaid") : null,
     bookingStatus: text(form, "bookingStatus") || "Not Booked",
     paymentStatus: text(form, "paymentStatus") || "Not Paid",
     dueDate: text(form, "dueDate") || null,
