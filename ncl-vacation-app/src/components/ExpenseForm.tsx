@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { saveExpense } from "@/app/actions";
 import { Field, SelectField } from "@/components/ui";
+import { recordedCost, splitEvenly } from "@/lib/calc";
+import { num } from "@/lib/money";
 
 type ExpenseFormProps = {
   lists: {
@@ -27,13 +32,20 @@ type ExpenseFormProps = {
     paymentStatus: string;
     dueDate: string | null;
     confirmation: string;
+    bookingReference: string;
     notes: string;
   };
 };
 
 export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
+  const [cost, setCost] = useState(recordedCost(expense ?? { estimated: null, actual: null }) ?? "");
+  const [responsible, setResponsible] = useState(expense?.responsible ?? "Both");
+  const [lizResponsibility, setLizResponsibility] = useState(expense?.lizResponsibility ?? "");
+  const [bryceResponsibility, setBryceResponsibility] = useState(expense?.bryceResponsibility ?? "");
+  const both = responsible === "Both";
+  const split = both && cost !== "" ? splitEvenly(num(cost)) : null;
+
   return (
-    <>
     <form action={saveExpense} className="grid gap-3 md:grid-cols-2">
       {expense ? <input type="hidden" name="id" value={expense.id} /> : null}
       <div className="md:col-span-2">
@@ -41,18 +53,42 @@ export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
       </div>
       <SelectField label="Category" name="category" options={lists.categories} defaultValue={expense?.category} />
       <SelectField label="Location" name="location" options={lists.locations} defaultValue={expense?.location} />
-      <Field label="Estimated cost" name="estimated" type="number" step="0.01" defaultValue={expense?.estimated} />
-      <Field label="Actual cost" name="actual" type="number" step="0.01" defaultValue={expense?.actual} />
-      <SelectField label="Responsible" name="responsible" options={lists.responsible} defaultValue={expense?.responsible ?? "Both"} />
-      <Field label="Liz responsibility" name="lizResponsibility" type="number" step="0.01" defaultValue={expense?.lizResponsibility} />
-      <Field label="Bryce responsibility" name="bryceResponsibility" type="number" step="0.01" defaultValue={expense?.bryceResponsibility} />
+      <Field label="Cost" name="cost" type="number" step="0.01" value={cost} onChange={setCost} />
+      <SelectField
+        label="Responsible"
+        name="responsible"
+        options={lists.responsible}
+        value={responsible}
+        onChange={setResponsible}
+      />
+      <Field
+        label="Liz responsibility"
+        name="lizResponsibility"
+        type="number"
+        step="0.01"
+        value={both ? (split ? split.liz.toFixed(2) : "") : lizResponsibility}
+        onChange={both ? undefined : setLizResponsibility}
+        readOnly={both}
+      />
+      <Field
+        label="Bryce responsibility"
+        name="bryceResponsibility"
+        type="number"
+        step="0.01"
+        value={both ? (split ? split.bryce.toFixed(2) : "") : bryceResponsibility}
+        onChange={both ? undefined : setBryceResponsibility}
+        readOnly={both}
+      />
       <Field label="Liz paid" name="lizPaid" type="number" step="0.01" defaultValue={expense?.lizPaid} />
       <Field label="Bryce paid" name="brycePaid" type="number" step="0.01" defaultValue={expense?.brycePaid} />
       <Field label="Unassigned paid" name="unassignedPaid" type="number" step="0.01" defaultValue={expense?.unassignedPaid} />
       <SelectField label="Booking status" name="bookingStatus" options={lists.booking} defaultValue={expense?.bookingStatus ?? "Not Booked"} />
       <SelectField label="Payment status" name="paymentStatus" options={lists.payment} defaultValue={expense?.paymentStatus ?? "Not Paid"} />
       <Field label="Due date" name="dueDate" type="date" defaultValue={expense?.dueDate} />
-      <Field label="Confirmation" name="confirmation" defaultValue={expense?.confirmation} />
+      <div className="grid gap-3">
+        <Field label="Confirmation #" name="confirmation" defaultValue={expense?.confirmation} />
+        <Field label="Booking Reference #" name="bookingReference" defaultValue={expense?.bookingReference} />
+      </div>
       <div className="md:col-span-2">
         <label className="block text-sm">
           <span className="mb-1 block font-medium">Notes</span>
@@ -68,6 +104,5 @@ export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
         </Link>
       ) : null}
     </form>
-    </>
   );
 }

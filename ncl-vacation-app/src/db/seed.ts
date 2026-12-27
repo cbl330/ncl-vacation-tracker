@@ -57,6 +57,7 @@ export async function seedIfEmpty() {
       paymentStatus: row[12],
       dueDate: row[13],
       confirmation: row[14] ?? "",
+      bookingReference: "",
       notes: row[15],
     })),
   );

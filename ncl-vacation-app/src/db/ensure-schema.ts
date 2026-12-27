@@ -34,8 +34,12 @@ export async function ensureSchema() {
       payment_status text NOT NULL DEFAULT 'Not Paid',
       due_date date,
       confirmation text NOT NULL DEFAULT '',
+      booking_reference text NOT NULL DEFAULT '',
       notes text NOT NULL DEFAULT ''
     )
+  `);
+  await db.execute(sql`
+    ALTER TABLE expenses ADD COLUMN IF NOT EXISTS booking_reference text NOT NULL DEFAULT ''
   `);
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS settlements (

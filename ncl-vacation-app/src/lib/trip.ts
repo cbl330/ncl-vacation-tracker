@@ -26,8 +26,6 @@ export async function loadTrip() {
   const computed = expenseRows.map((expense) => computeExpense(expense, settlementRows));
   const active = computed.filter((row) => row.bookingStatus !== "Cancelled");
 
-  const estimated = active.reduce((sum, row) => sum + num(row.estimated), 0);
-  const actual = active.reduce((sum, row) => sum + num(row.actual), 0);
   const current = computed.reduce((sum, row) => sum + row.workingCost, 0);
   const booked = computed.filter((row) => row.bookingStatus === "Booked").reduce((sum, row) => sum + row.workingCost, 0);
   const paid = computed.reduce((sum, row) => sum + row.totalPaid, 0);
@@ -54,8 +52,6 @@ export async function loadTrip() {
     savings,
     plans,
     totals: {
-      estimated,
-      actual,
       current,
       booked,
       paid,

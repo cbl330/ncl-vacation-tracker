@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { categoryPlans, expenses, listValues, personSavings, settlements, tripSettings } from "@/db/schema";
+import { splitEvenly } from "@/lib/calc";
 import { nextExpenseCode } from "@/lib/trip";
 
 function text(form: FormData, key: string) {
@@ -14,6 +15,12 @@ function text(form: FormData, key: string) {
 function money(form: FormData, key: string) {
   const value = text(form, key);
   return value === "" ? null : Number(value).toFixed(2);
+}
+
+function evenShares(cost: string | null) {
+  if (cost === null) return { liz: null, bryce: null };
+  const split = splitEvenly(Number(cost));
+  return { liz: split.liz.toFixed(2), bryce: split.bryce.toFixed(2) };
 }
 
 function refresh() {
@@ -43,15 +50,18 @@ export async function saveTripSettings(form: FormData) {
 export async function saveExpense(form: FormData) {
   const db = getDb();
   const id = Number(text(form, "id"));
+  const cost = money(form, "cost");
+  const responsible = text(form, "responsible") || "Both";
+  const bothShares = responsible === "Both" ? evenShares(cost) : null;
   const values = {
     description: text(form, "description"),
     category: text(form, "category"),
     location: text(form, "location"),
-    estimated: money(form, "estimated"),
-    actual: money(form, "actual"),
-    responsible: text(form, "responsible") || "Both",
-    lizResponsibility: money(form, "lizResponsibility"),
-    bryceResponsibility: money(form, "bryceResponsibility"),
+    estimated: cost,
+    actual: cost,
+    responsible,
+    lizResponsibility: bothShares ? bothShares.liz : money(form, "lizResponsibility"),
+    bryceResponsibility: bothShares ? bothShares.bryce : money(form, "bryceResponsibility"),
     lizPaid: money(form, "lizPaid"),
     brycePaid: money(form, "brycePaid"),
     unassignedPaid: money(form, "unassignedPaid"),
@@ -59,6 +69,7 @@ export async function saveExpense(form: FormData) {
     paymentStatus: text(form, "paymentStatus") || "Not Paid",
     dueDate: text(form, "dueDate") || null,
     confirmation: text(form, "confirmation"),
+    bookingReference: text(form, "bookingReference"),
     notes: text(form, "notes"),
   };
 

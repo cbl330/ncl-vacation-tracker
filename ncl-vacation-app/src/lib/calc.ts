@@ -18,6 +18,7 @@ export type ExpenseRow = {
   paymentStatus: string;
   dueDate: string | null;
   confirmation: string;
+  bookingReference: string;
   notes: string;
 };
 
@@ -44,16 +45,36 @@ export type ComputedExpense = ExpenseRow & {
   reviewFlag: string;
 };
 
+export function recordedCost(expense: Pick<ExpenseRow, "estimated" | "actual">): string | null {
+  if (expense.actual !== null && expense.actual !== "") return expense.actual;
+  if (expense.estimated !== null && expense.estimated !== "") return expense.estimated;
+  return null;
+}
+
 export function workingCost(expense: ExpenseRow): number {
   if (!expense.description || expense.bookingStatus === "Cancelled") return 0;
-  if (expense.actual !== null && expense.actual !== "") return num(expense.actual);
-  return num(expense.estimated);
+  return num(recordedCost(expense));
+}
+
+export function splitEvenly(cost: number): { liz: number; bryce: number } {
+  const cents = Math.round(cost * 100);
+  const lizCents = Math.round(cents / 2);
+  return { liz: lizCents / 100, bryce: (cents - lizCents) / 100 };
+}
+
+export function expenseShares(expense: ExpenseRow, cost = workingCost(expense)): { liz: number; bryce: number } {
+  if (expense.responsible === "Both") {
+    if (!expense.description || expense.bookingStatus === "Cancelled") return { liz: 0, bryce: 0 };
+    return splitEvenly(cost);
+  }
+  return { liz: num(expense.lizResponsibility), bryce: num(expense.bryceResponsibility) };
 }
 
 export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]): ComputedExpense {
   const cost = workingCost(expense);
-  const lizResp = num(expense.lizResponsibility);
-  const bryceResp = num(expense.bryceResponsibility);
+  const shares = expenseShares(expense, cost);
+  const lizResp = shares.liz;
+  const bryceResp = shares.bryce;
   const lizPaid = num(expense.lizPaid);
   const brycePaid = num(expense.brycePaid);
   const unassigned = num(expense.unassignedPaid);
@@ -93,6 +114,8 @@ export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]
 
   return {
     ...expense,
+    lizResponsibility: shares.liz.toFixed(2),
+    bryceResponsibility: shares.bryce.toFixed(2),
     workingCost: cost,
     totalPaid,
     remainingDue,

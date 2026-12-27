@@ -23,9 +23,7 @@ export default async function DashboardPage() {
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Kpi label="Estimated trip cost" value={money(trip.totals.estimated)} />
-        <Kpi label="Actual trip cost" value={money(trip.totals.actual)} />
-        <Kpi label="Current expected cost" value={money(trip.totals.current)} />
+        <Kpi label="Trip cost" value={money(trip.totals.current)} />
         <Kpi label="Paid to vendors" value={money(trip.totals.paid)} />
         <Kpi label="Still due to vendors" value={money(trip.totals.due)} />
         <Kpi label="Not yet booked" value={money(trip.totals.notBooked)} />

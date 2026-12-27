@@ -58,6 +58,10 @@ textarea {
   background: #fff;
 }
 
+input[readonly] {
+  background: var(--formula);
+}
+
 @layer base {
   a {
     color: inherit;

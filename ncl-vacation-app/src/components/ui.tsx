@@ -43,14 +43,20 @@ export function Field({
   label,
   name,
   defaultValue,
+  value,
   type = "text",
   step,
+  readOnly,
+  onChange,
 }: {
   label: string;
   name: string;
   defaultValue?: string | number | null;
+  value?: string | number | null;
   type?: string;
   step?: string;
+  readOnly?: boolean;
+  onChange?: (value: string) => void;
 }) {
   return (
     <label className="block text-sm">
@@ -59,7 +65,9 @@ export function Field({
         name={name}
         type={type}
         step={step}
-        defaultValue={defaultValue ?? ""}
+        readOnly={readOnly}
+        {...(value !== undefined ? { value: value ?? "" } : { defaultValue: defaultValue ?? "" })}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         className="w-full rounded-xl border border-line bg-white px-3 py-2 text-ink"
       />
     </label>
@@ -71,13 +79,17 @@ export function SelectField({
   name,
   options,
   defaultValue,
+  value,
   required,
+  onChange,
 }: {
   label: string;
   name: string;
   options: { value: string; label: string }[] | string[];
   defaultValue?: string | null;
+  value?: string | null;
   required?: boolean;
+  onChange?: (value: string) => void;
 }) {
   const normalized = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
   return (
@@ -86,7 +98,8 @@ export function SelectField({
       <select
         name={name}
         required={required}
-        defaultValue={defaultValue ?? ""}
+        {...(value !== undefined ? { value: value ?? "" } : { defaultValue: defaultValue ?? "" })}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         className="w-full rounded-xl border border-line bg-white px-3 py-2 text-ink"
       >
         <option value="">Choose</option>
