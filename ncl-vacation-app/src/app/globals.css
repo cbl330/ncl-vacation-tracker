@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0e3142;
+  --teal: #1f6f78;
+  --sand: #f6f1e8;
+  --cream: #fbf8f3;
+  --ink: #243038;
+  --muted: #5c6b73;
+  --gold: #b0893e;
+  --liz: #6d4c8d;
+  --bryce: #1f6f8b;
+  --line: #d5dddf;
+  --formula: #e8eef1;
+  --green: #1f7a4f;
+  --green-bg: #d9efe3;
+  --kpi: #d7e6db;
+  --kpi-label: #4a6356;
+  --kpi-value: #1f3d2c;
+  --amber-bg: #fbe8c8;
+  --red: #b23a3a;
+  --red-bg: #f6d6d6;
+  --bar-paid: #9fc9ab;
+  --bar-partial: #c9b6d8;
+  --bar-unpaid: #e0b0b0;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-teal: var(--teal);
+  --color-sand: var(--sand);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-liz: var(--liz);
+  --color-bryce: var(--bryce);
+  --color-line: var(--line);
+  --color-formula: var(--formula);
+  --font-sans: var(--font-geist-sans);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+input,
+select,
+textarea {
+  color: var(--ink);
+  background: #fff;
+}
+
+@layer base {
+  a {
+    color: inherit;
+  }
+}
+
+button,
+a.btn {
+  color: #fff;
+}
+
+button.details-toggle {
+  color: var(--navy);
+}
+
+button.delete-link {
+  background: transparent;
+  color: var(--red);
+  padding: 0;
+}
+
+.btn,
+.btn-cancel,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+}
+
+.btn-cancel {
+  background: var(--navy);
+}
+
+.btn-danger {
+  background: var(--red);
+}

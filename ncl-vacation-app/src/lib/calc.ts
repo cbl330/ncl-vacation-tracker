@@ -1,0 +1,120 @@
+import { num } from "./money";
+
+export type ExpenseRow = {
+  id: number;
+  code: string;
+  description: string;
+  category: string;
+  location: string;
+  estimated: string | null;
+  actual: string | null;
+  responsible: string;
+  lizResponsibility: string | null;
+  bryceResponsibility: string | null;
+  lizPaid: string | null;
+  brycePaid: string | null;
+  unassignedPaid: string | null;
+  bookingStatus: string;
+  paymentStatus: string;
+  dueDate: string | null;
+  confirmation: string;
+  notes: string;
+};
+
+export type SettlementRow = {
+  id: number;
+  settledOn: string | null;
+  description: string;
+  amount: string;
+  providedBy: string;
+  expenseId: number;
+  type: string;
+  notes: string;
+};
+
+export type ComputedExpense = ExpenseRow & {
+  workingCost: number;
+  totalPaid: number;
+  remainingDue: number;
+  bryceOwesLiz: number;
+  lizOwesBryce: number;
+  settled: number;
+  remainingBryceOwesLiz: number;
+  remainingLizOwesBryce: number;
+  reviewFlag: string;
+};
+
+export function workingCost(expense: ExpenseRow): number {
+  if (!expense.description || expense.bookingStatus === "Cancelled") return 0;
+  if (expense.actual !== null && expense.actual !== "") return num(expense.actual);
+  return num(expense.estimated);
+}
+
+export function computeExpense(expense: ExpenseRow, settlements: SettlementRow[]): ComputedExpense {
+  const cost = workingCost(expense);
+  const lizResp = num(expense.lizResponsibility);
+  const bryceResp = num(expense.bryceResponsibility);
+  const lizPaid = num(expense.lizPaid);
+  const brycePaid = num(expense.brycePaid);
+  const unassigned = num(expense.unassignedPaid);
+  const totalPaid = expense.description ? lizPaid + brycePaid + unassigned : 0;
+  const remainingDue = expense.description ? Math.max(0, cost - totalPaid) : 0;
+  const bryceOwesLiz = expense.description
+    ? Math.max(0, Math.max(0, lizPaid - lizResp) - Math.max(0, brycePaid - bryceResp))
+    : 0;
+  const lizOwesBryce = expense.description
+    ? Math.max(0, Math.max(0, brycePaid - bryceResp) - Math.max(0, lizPaid - lizResp))
+    : 0;
+  const settled = settlements
+    .filter((row) => row.expenseId === expense.id)
+    .filter((row) => (bryceOwesLiz > 0 ? row.providedBy === "Bryce" : lizOwesBryce > 0 ? row.providedBy === "Liz" : false))
+    .reduce((sum, row) => sum + num(row.amount), 0);
+  const remainingBryceOwesLiz = Math.max(0, bryceOwesLiz - settled);
+  const remainingLizOwesBryce = Math.max(0, lizOwesBryce - settled);
+
+  const flags: string[] = [];
+  if (expense.description) {
+    if (!expense.category) flags.push("Missing category.");
+    if (cost !== 0 && Math.abs(lizResp + bryceResp - cost) > 0.009) {
+      flags.push("Responsibilities do not match working cost.");
+    }
+    if (unassigned > 0) flags.push("Assign Unassigned Paid.");
+    if (totalPaid > cost + 0.009) flags.push("Paid more than working cost.");
+    if (settled > Math.max(bryceOwesLiz, lizOwesBryce) + 0.009) {
+      flags.push("Settlements exceed this vacation debt.");
+    }
+    if (expense.responsible === "Liz" && bryceResp > 0.009) {
+      flags.push("Responsible is Liz but Bryce has a share.");
+    }
+    if (expense.responsible === "Bryce" && lizResp > 0.009) {
+      flags.push("Responsible is Bryce but Liz has a share.");
+    }
+  }
+
+  return {
+    ...expense,
+    workingCost: cost,
+    totalPaid,
+    remainingDue,
+    bryceOwesLiz,
+    lizOwesBryce,
+    settled,
+    remainingBryceOwesLiz,
+    remainingLizOwesBryce,
+    reviewFlag: flags.join(" "),
+  };
+}
+
+export function settleText(remainingLizOwesBryce: number, remainingBryceOwesLiz: number): string {
+  if (remainingLizOwesBryce === 0 && remainingBryceOwesLiz === 0) {
+    return "All settled. Neither person owes the other.";
+  }
+  const net = remainingLizOwesBryce - remainingBryceOwesLiz;
+  if (net > 0) return `Liz owes Bryce ${moneySafe(net)} after settlements.`;
+  if (net < 0) return `Bryce owes Liz ${moneySafe(-net)} after settlements.`;
+  return "Opposing vacation balances cancel out. Net balance is even.";
+}
+
+function moneySafe(value: number): string {
+  return value.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
