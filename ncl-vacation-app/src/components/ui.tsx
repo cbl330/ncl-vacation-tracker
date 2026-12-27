@@ -47,6 +47,7 @@ export function Field({
   type = "text",
   step,
   readOnly,
+  form,
   onChange,
 }: {
   label: string;
@@ -56,6 +57,7 @@ export function Field({
   type?: string;
   step?: string;
   readOnly?: boolean;
+  form?: string;
   onChange?: (value: string) => void;
 }) {
   return (
@@ -66,6 +68,7 @@ export function Field({
         type={type}
         step={step}
         readOnly={readOnly}
+        form={form}
         {...(value !== undefined ? { value: value ?? "" } : { defaultValue: defaultValue ?? "" })}
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         className="w-full rounded-xl border border-line bg-white px-3 py-2 text-ink"

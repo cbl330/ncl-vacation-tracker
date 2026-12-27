@@ -23,6 +23,7 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
           expense.paymentStatus,
           expense.confirmation,
           expense.bookingReference,
+          expense.vendor,
           expense.notes,
         ]),
       ),
@@ -76,6 +77,12 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="text-muted">Booking Reference #</span>
                   <span className="text-right font-bold text-navy">{expense.bookingReference}</span>
+                </div>
+              ) : null}
+              {expense.vendor.trim() ? (
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-muted">Vendor</span>
+                  <span className="text-right font-bold text-navy">{expense.vendor}</span>
                 </div>
               ) : null}
             </div>

@@ -33,6 +33,7 @@ type ExpenseFormProps = {
     dueDate: string | null;
     confirmation: string;
     bookingReference: string;
+    vendor: string;
     notes: string;
   };
 };
@@ -107,6 +108,7 @@ export function ExpenseForm({ lists, expense }: ExpenseFormProps) {
       <div className="grid gap-3">
         <Field label="Confirmation #" name="confirmation" defaultValue={expense?.confirmation} />
         <Field label="Booking Reference #" name="bookingReference" defaultValue={expense?.bookingReference} />
+        <Field label="Vendor" name="vendor" defaultValue={expense?.vendor} />
       </div>
       <div className="md:col-span-2">
         <label className="block text-sm">

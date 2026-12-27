@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { seedIfEmpty } from "@/db/seed";
 import { categoryPlans, expenses, listValues, personSavings, settlements, tripSettings } from "@/db/schema";
-import { computeExpense, settleText, type ComputedExpense, type SettlementRow } from "./calc";
+import { computeExpense, personCountedShare, settleText, type ComputedExpense, type SettlementRow } from "./calc";
 import { num } from "./money";
 
 export async function loadTrip() {
@@ -95,8 +95,7 @@ export function categorySpend(expenses: ComputedExpense[], category: string, per
   return expenses
     .filter((row) => row.category === category && row.bookingStatus !== "Cancelled")
     .reduce((sum, row) => {
-      if (person === "Liz") return sum + num(row.lizResponsibility);
-      if (person === "Bryce") return sum + num(row.bryceResponsibility);
+      if (person === "Liz" || person === "Bryce") return sum + personCountedShare(row, person);
       return sum + row.workingCost;
     }, 0);
 }

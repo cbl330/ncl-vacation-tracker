@@ -27,6 +27,7 @@ export const expenses = pgTable("expenses", {
   dueDate: date("due_date"),
   confirmation: text("confirmation").notNull().default(""),
   bookingReference: text("booking_reference").notNull().default(""),
+  vendor: text("vendor").notNull().default(""),
   notes: text("notes").notNull().default(""),
 });
 

@@ -19,6 +19,7 @@ export type ExpenseRow = {
   dueDate: string | null;
   confirmation: string;
   bookingReference: string;
+  vendor: string;
   notes: string;
 };
 
@@ -158,6 +159,28 @@ export function expenseDebt(expense: ComputedExpense): ExpenseDebt | null {
     };
   }
   return null;
+}
+
+export type PersonBudgetStatus = "counted" | "waiting-payment" | "waiting-settlement" | "not-responsible" | "ignored";
+
+export function personShare(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
+  return person === "Liz" ? num(expense.lizResponsibility) : num(expense.bryceResponsibility);
+}
+
+export function personRemainingOwes(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
+  return person === "Liz" ? expense.remainingLizOwesBryce : expense.remainingBryceOwesLiz;
+}
+
+export function personBudgetStatus(expense: ComputedExpense, person: "Liz" | "Bryce"): PersonBudgetStatus {
+  if (!expense.description || expense.bookingStatus === "Cancelled" || expense.workingCost <= 0) return "ignored";
+  if (personShare(expense, person) <= 0) return "not-responsible";
+  if (expense.remainingDue > 0.009) return "waiting-payment";
+  if (expense.responsible === "Both" && personRemainingOwes(expense, person) > 0.009) return "waiting-settlement";
+  return "counted";
+}
+
+export function personCountedShare(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
+  return personBudgetStatus(expense, person) === "counted" ? personShare(expense, person) : 0;
 }
 
 export function settlementApplies(expense: ComputedExpense, settlement: SettlementRow): boolean {
