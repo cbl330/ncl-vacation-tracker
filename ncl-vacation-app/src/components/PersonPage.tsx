@@ -14,7 +14,6 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
   const plans = trip.plans
     .filter((row) => row.person === person)
     .sort((a, b) => categoryIndex(categoryOrder, a.category) - categoryIndex(categoryOrder, b.category));
-  const availableCategories = categoryOrder.filter((category) => !plans.some((plan) => plan.category === category));
   const saved = plans.reduce((sum, row) => sum + Number(row.saved ?? 0), 0);
   const target = Number(savings?.overallTarget ?? 0);
   const paid = plans.reduce((sum, plan) => sum + categorySpend(trip.expenses, plan.category, person), 0);
@@ -36,7 +35,7 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
         <p className="mb-3 text-sm text-muted">
           Add a personal budget section for {person}. New category names also become available on expenses.
         </p>
-        <PersonSectionForm person={person} categories={availableCategories} />
+        <PersonSectionForm person={person} categories={categoryOrder} />
       </Card>
 
       <form id={saveFormId} action={savePersonPlan} className="hidden">
@@ -67,31 +66,29 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
               (personShare(expense, person) > 0 || personPaid(expense, person) > 0),
           );
           const spend = categorySpend(trip.expenses, plan.category, person);
-          const shareTotal = matching.reduce((sum, expense) => sum + personShare(expense, person), 0);
           const categorySaved = Number(plan.saved ?? 0);
           const categoryTarget = Number(plan.savingsTarget ?? 0);
+          const progress = spend + categorySaved;
           return (
             <Card key={plan.id}>
               <input type="hidden" name="category" value={plan.category} form={saveFormId} />
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-navy">{plan.category}</p>
-                  <p className="text-sm text-muted">{money(spend)} paid</p>
+                  <p className="text-sm text-muted">
+                    {money(progress)} toward {categoryTarget ? money(categoryTarget) : "no target"}
+                  </p>
                 </div>
                 <DeleteButton action={deletePersonSection} id={plan.id} />
               </div>
-              <Bar value={spend} max={shareTotal || Math.max(spend, 1)} color={color} />
+              <Bar value={categoryTarget ? progress : 0} max={categoryTarget || 1} color={color} />
               <p className="mt-1 text-xs text-muted">
-                {money(spend)} paid of {shareTotal ? money(shareTotal) : "no share"} · Paid{" "}
-                {pct(shareTotal ? spend / shareTotal : null)}
+                {money(spend)} paid + {money(categorySaved)} saved of{" "}
+                {categoryTarget ? money(categoryTarget) : "no target"} · {pct(categoryTarget ? progress / categoryTarget : null)}
               </p>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
                 <Field label="Saved" name={`saved:${plan.category}`} type="number" step="0.01" defaultValue={plan.saved} form={saveFormId} />
                 <Field label="Savings target" name={`target:${plan.category}`} type="number" step="0.01" defaultValue={plan.savingsTarget} form={saveFormId} />
-              </div>
-              <div className="mt-3">
-                <p className="mb-1 text-xs text-muted">Savings progress {pct(categoryTarget ? categorySaved / categoryTarget : null)}</p>
-                <Bar value={categorySaved} max={categoryTarget || Math.max(categorySaved, 1)} color={color} />
               </div>
               <div className="mt-4 space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">Expenses</p>
