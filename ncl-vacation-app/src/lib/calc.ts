@@ -161,10 +161,15 @@ export function expenseDebt(expense: ComputedExpense): ExpenseDebt | null {
   return null;
 }
 
-export type PersonBudgetStatus = "counted" | "waiting-payment" | "waiting-settlement" | "not-responsible" | "ignored";
+export type PersonBudgetStatus = "paid" | "partial" | "unpaid" | "not-responsible" | "ignored";
 
 export function personShare(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
   return person === "Liz" ? num(expense.lizResponsibility) : num(expense.bryceResponsibility);
+}
+
+export function personPaid(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
+  if (!expense.description || expense.bookingStatus === "Cancelled") return 0;
+  return person === "Liz" ? num(expense.lizPaid) : num(expense.brycePaid);
 }
 
 export function personRemainingOwes(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
@@ -173,14 +178,16 @@ export function personRemainingOwes(expense: ComputedExpense, person: "Liz" | "B
 
 export function personBudgetStatus(expense: ComputedExpense, person: "Liz" | "Bryce"): PersonBudgetStatus {
   if (!expense.description || expense.bookingStatus === "Cancelled" || expense.workingCost <= 0) return "ignored";
-  if (personShare(expense, person) <= 0) return "not-responsible";
-  if (expense.remainingDue > 0.009) return "waiting-payment";
-  if (expense.responsible === "Both" && personRemainingOwes(expense, person) > 0.009) return "waiting-settlement";
-  return "counted";
+  if (personShare(expense, person) <= 0 && personPaid(expense, person) <= 0) return "not-responsible";
+  const paid = personPaid(expense, person);
+  const share = personShare(expense, person);
+  if (paid <= 0.009) return "unpaid";
+  if (share > 0 && paid + 0.009 < share) return "partial";
+  return "paid";
 }
 
 export function personCountedShare(expense: ComputedExpense, person: "Liz" | "Bryce"): number {
-  return personBudgetStatus(expense, person) === "counted" ? personShare(expense, person) : 0;
+  return personPaid(expense, person);
 }
 
 export function settlementApplies(expense: ComputedExpense, settlement: SettlementRow): boolean {

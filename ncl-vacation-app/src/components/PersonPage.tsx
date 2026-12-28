@@ -2,7 +2,7 @@ import { deletePersonSection, savePersonPlan } from "@/app/actions";
 import { DeleteButton } from "@/components/DeleteButton";
 import { PersonSectionForm } from "@/components/PersonSectionForm";
 import { Bar, Card, Field, Kpi, SectionTitle } from "@/components/ui";
-import { personBudgetStatus, personCountedShare, personShare, type ComputedExpense } from "@/lib/calc";
+import { personBudgetStatus, personPaid, personShare, type ComputedExpense } from "@/lib/calc";
 import { money, pct } from "@/lib/money";
 import { categorySpend, listOf, loadTrip } from "@/lib/trip";
 
@@ -17,18 +17,15 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
   const availableCategories = categoryOrder.filter((category) => !plans.some((plan) => plan.category === category));
   const saved = plans.reduce((sum, row) => sum + Number(row.saved ?? 0), 0);
   const target = Number(savings?.overallTarget ?? 0);
-  const counted = plans.reduce((sum, plan) => sum + categorySpend(trip.expenses, plan.category, person), 0);
-  const budgetTotal = plans.reduce((sum, plan) => sum + Number(plan.budget ?? 0), 0);
+  const paid = plans.reduce((sum, plan) => sum + categorySpend(trip.expenses, plan.category, person), 0);
   const saveFormId = `person-plan-${person}`;
 
   return (
     <div className="space-y-5">
       <SectionTitle className="">{person}</SectionTitle>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Kpi label="Counted spend" value={money(counted)} />
-        <Kpi label="Section budgets" value={budgetTotal ? money(budgetTotal) : "No budget set"} />
-        <Kpi label="Budget remaining" value={budgetTotal ? money(budgetTotal - counted) : "No budget set"} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Paid" value={money(paid)} />
         <Kpi label="Savings recorded" value={money(saved)} />
         <Kpi label="Savings target" value={money(target)} />
         <Kpi label="Still needed to save" value={money(Math.max(0, target - saved))} />
@@ -63,30 +60,32 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
         {plans.length === 0 ? <Card>No budget sections yet. Add a section to start tracking.</Card> : null}
 
         {plans.map((plan) => {
+          const matching = trip.expenses.filter(
+            (expense) =>
+              expense.category === plan.category &&
+              expense.bookingStatus !== "Cancelled" &&
+              (personShare(expense, person) > 0 || personPaid(expense, person) > 0),
+          );
           const spend = categorySpend(trip.expenses, plan.category, person);
-          const categoryBudget = Number(plan.budget ?? 0);
+          const shareTotal = matching.reduce((sum, expense) => sum + personShare(expense, person), 0);
           const categorySaved = Number(plan.saved ?? 0);
           const categoryTarget = Number(plan.savingsTarget ?? 0);
-          const matching = trip.expenses.filter(
-            (expense) => expense.category === plan.category && personShare(expense, person) > 0 && expense.bookingStatus !== "Cancelled",
-          );
           return (
             <Card key={plan.id}>
               <input type="hidden" name="category" value={plan.category} form={saveFormId} />
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-navy">{plan.category}</p>
-                  <p className="text-sm text-muted">{money(spend)} counted</p>
+                  <p className="text-sm text-muted">{money(spend)} paid</p>
                 </div>
                 <DeleteButton action={deletePersonSection} id={plan.id} />
               </div>
-              <Bar value={spend} max={categoryBudget || Math.max(spend, 1)} color={color} />
+              <Bar value={spend} max={shareTotal || Math.max(spend, 1)} color={color} />
               <p className="mt-1 text-xs text-muted">
-                {money(spend)} of {categoryBudget ? money(categoryBudget) : "no budget"} · Budget used{" "}
-                {pct(categoryBudget ? spend / categoryBudget : null)}
+                {money(spend)} paid of {shareTotal ? money(shareTotal) : "no share"} · Paid{" "}
+                {pct(shareTotal ? spend / shareTotal : null)}
               </p>
-              <div className="mt-3 grid gap-3 md:grid-cols-3">
-                <Field label="Section budget" name={`budget:${plan.category}`} type="number" step="0.01" defaultValue={plan.budget} form={saveFormId} />
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
                 <Field label="Saved" name={`saved:${plan.category}`} type="number" step="0.01" defaultValue={plan.saved} form={saveFormId} />
                 <Field label="Savings target" name={`target:${plan.category}`} type="number" step="0.01" defaultValue={plan.savingsTarget} form={saveFormId} />
               </div>
@@ -116,25 +115,25 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
 function ExpenseStatusRow({ expense, person }: { expense: ComputedExpense; person: "Liz" | "Bryce" }) {
   const status = personBudgetStatus(expense, person);
   const share = personShare(expense, person);
-  const counted = personCountedShare(expense, person);
+  const paid = personPaid(expense, person);
   return (
     <div className="flex items-baseline justify-between gap-3 text-sm">
       <span>
         {expense.code} · {expense.description}
-        <span className="block text-xs text-muted">{statusLabel(status, person)}</span>
+        <span className="block text-xs text-muted">{statusLabel(status)}</span>
       </span>
       <span className="text-right font-bold text-navy">
-        {money(counted)}
+        {money(paid)}
         <span className="block text-xs font-medium text-muted">Share {money(share)}</span>
       </span>
     </div>
   );
 }
 
-function statusLabel(status: ReturnType<typeof personBudgetStatus>, person: "Liz" | "Bryce") {
-  if (status === "counted") return "Counted";
-  if (status === "waiting-payment") return "Waiting for payment";
-  if (status === "waiting-settlement") return `Waiting for ${person} to settle`;
+function statusLabel(status: ReturnType<typeof personBudgetStatus>) {
+  if (status === "paid") return "Paid";
+  if (status === "partial") return "Partially paid";
+  if (status === "unpaid") return "Not paid yet";
   return "Not counted";
 }
 

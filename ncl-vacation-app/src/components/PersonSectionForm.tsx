@@ -25,7 +25,6 @@ export function PersonSectionForm({
         onChange={setCategory}
       />
       <Field label="Or new category" name="newCategory" value={newCategory} onChange={setNewCategory} />
-      <Field label="Section budget" name="budget" type="number" step="0.01" />
       <button className="btn md:col-span-2" type="submit">
         Add section
       </button>

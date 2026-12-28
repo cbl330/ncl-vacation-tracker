@@ -163,7 +163,6 @@ export async function savePersonPlan(form: FormData) {
     await db
       .update(categoryPlans)
       .set({
-        budget: money(form, `budget:${category}`),
         saved: money(form, `saved:${category}`),
         savingsTarget: money(form, `target:${category}`),
       })
@@ -196,13 +195,7 @@ export async function addPersonSection(form: FormData) {
     await db.insert(categoryPlans).values({
       person,
       category,
-      budget: money(form, "budget"),
     });
-  } else if (money(form, "budget")) {
-    await db
-      .update(categoryPlans)
-      .set({ budget: money(form, "budget") })
-      .where(and(eq(categoryPlans.person, person), eq(categoryPlans.category, category)));
   }
 
   refresh();
