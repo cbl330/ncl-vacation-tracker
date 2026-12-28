@@ -9,14 +9,14 @@ import { categorySpend, listOf, loadTrip } from "@/lib/trip";
 export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
   const trip = await loadTrip();
   const color = person === "Liz" ? "#6d4c8d" : "#1f6f8b";
-  const savings = trip.savings.find((row) => row.person === person);
   const categoryOrder = listOf(trip.lists, "category");
   const plans = trip.plans
     .filter((row) => row.person === person)
     .sort((a, b) => categoryIndex(categoryOrder, a.category) - categoryIndex(categoryOrder, b.category));
   const saved = plans.reduce((sum, row) => sum + Number(row.saved ?? 0), 0);
-  const target = Number(savings?.overallTarget ?? 0);
+  const target = plans.reduce((sum, row) => sum + Number(row.savingsTarget ?? 0), 0);
   const paid = plans.reduce((sum, plan) => sum + categorySpend(trip.expenses, plan.category, person), 0);
+  const stillNeeded = Math.max(0, target - paid - saved);
   const saveFormId = `person-plan-${person}`;
 
   return (
@@ -27,7 +27,7 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
         <Kpi label="Paid" value={money(paid)} />
         <Kpi label="Savings recorded" value={money(saved)} />
         <Kpi label="Savings target" value={money(target)} />
-        <Kpi label="Still needed to save" value={money(Math.max(0, target - saved))} />
+        <Kpi label="Still needed to save" value={money(stillNeeded)} />
       </div>
 
       <Card>
@@ -43,19 +43,6 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
       </form>
 
       <div className="space-y-4">
-        <Card>
-          <SectionTitle>{person} savings</SectionTitle>
-          <p className="mb-3 text-sm text-muted">Savings stay on this page and never count as trip spending.</p>
-          <Field
-            label="Overall savings target"
-            name="overallTarget"
-            type="number"
-            step="0.01"
-            defaultValue={savings?.overallTarget}
-            form={saveFormId}
-          />
-        </Card>
-
         {plans.length === 0 ? <Card>No budget sections yet. Add a section to start tracking.</Card> : null}
 
         {plans.map((plan) => {

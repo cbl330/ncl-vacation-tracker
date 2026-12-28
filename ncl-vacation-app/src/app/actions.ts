@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { categoryPlans, expenses, listValues, personSavings, settlements, tripSettings } from "@/db/schema";
+import { categoryPlans, expenses, listValues, settlements, tripSettings } from "@/db/schema";
 import { splitEvenly } from "@/lib/calc";
 import { nextExpenseCode } from "@/lib/trip";
 
@@ -153,10 +153,6 @@ export async function savePersonPlan(form: FormData) {
   const db = getDb();
   const person = text(form, "person");
   if (person !== "Liz" && person !== "Bryce") throw new Error("Person is missing.");
-  await db
-    .update(personSavings)
-    .set({ overallTarget: money(form, "overallTarget") })
-    .where(eq(personSavings.person, person));
 
   const categories = form.getAll("category").map(String);
   for (const category of categories) {

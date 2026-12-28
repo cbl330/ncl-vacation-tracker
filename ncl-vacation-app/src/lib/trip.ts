@@ -41,8 +41,8 @@ export async function loadTrip() {
 
   const lizSaved = plans.filter((row) => row.person === "Liz").reduce((sum, row) => sum + num(row.saved), 0);
   const bryceSaved = plans.filter((row) => row.person === "Bryce").reduce((sum, row) => sum + num(row.saved), 0);
-  const lizTarget = savingsTarget("Liz", savings, plans);
-  const bryceTarget = savingsTarget("Bryce", savings, plans);
+  const lizTarget = savingsTarget("Liz", plans);
+  const bryceTarget = savingsTarget("Bryce", plans);
 
   return {
     settings,
@@ -77,13 +77,7 @@ export async function loadTrip() {
   };
 }
 
-function savingsTarget(
-  person: string,
-  savings: { person: string; overallTarget: string | null }[],
-  plans: { person: string; savingsTarget: string | null }[],
-) {
-  const overall = num(savings.find((row) => row.person === person)?.overallTarget);
-  if (overall > 0) return overall;
+function savingsTarget(person: string, plans: { person: string; savingsTarget: string | null }[]) {
   return plans.filter((row) => row.person === person).reduce((sum, row) => sum + num(row.savingsTarget), 0);
 }
 

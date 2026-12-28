@@ -43,7 +43,7 @@ export default async function DashboardPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Liz savings" value={money(trip.totals.lizSaved)} />
         <Kpi label="Bryce savings" value={money(trip.totals.bryceSaved)} />
-        <Kpi label="Still needed to save" value={money(Math.max(0, trip.totals.lizTarget + trip.totals.bryceTarget - trip.totals.lizSaved - trip.totals.bryceSaved))} />
+        <Kpi label="Still needed to save" value={money(Math.max(0, trip.totals.lizTarget + trip.totals.bryceTarget - trip.totals.lizPaid - trip.totals.brycePaid - trip.totals.lizSaved - trip.totals.bryceSaved))} />
       </div>
 
       <Card>
