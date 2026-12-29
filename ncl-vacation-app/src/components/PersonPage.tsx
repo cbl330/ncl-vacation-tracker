@@ -1,7 +1,9 @@
 import { deletePersonSection, savePersonPlan } from "@/app/actions";
+import { CardLayout } from "@/components/CardLayout";
 import { DeleteButton } from "@/components/DeleteButton";
 import { PersonSectionForm } from "@/components/PersonSectionForm";
 import { Bar, Card, Field, Kpi, SectionTitle } from "@/components/ui";
+import { ViewToggle } from "@/components/ViewToggle";
 import { personBudgetStatus, personPaid, personShare, type ComputedExpense } from "@/lib/calc";
 import { money, pct } from "@/lib/money";
 import { categorySpend, listOf, loadTrip } from "@/lib/trip";
@@ -21,7 +23,10 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
 
   return (
     <div className="space-y-5">
-      <SectionTitle className="">{person}</SectionTitle>
+      <div className="flex items-center justify-between gap-3">
+        <SectionTitle className="">{person}</SectionTitle>
+        <ViewToggle />
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Paid" value={money(paid)} />
@@ -45,50 +50,59 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
       <div className="space-y-4">
         {plans.length === 0 ? <Card>No budget sections yet. Add a section to start tracking.</Card> : null}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {plans.map((plan) => {
-          const matching = trip.expenses.filter(
-            (expense) =>
-              expense.category === plan.category &&
-              expense.bookingStatus !== "Cancelled" &&
-              (personShare(expense, person) > 0 || personPaid(expense, person) > 0),
-          );
-          const spend = categorySpend(trip.expenses, plan.category, person);
-          const categorySaved = Number(plan.saved ?? 0);
-          const categoryTarget = Number(plan.savingsTarget ?? 0);
-          const progress = spend + categorySaved;
-          return (
-            <Card key={plan.id} className="h-full">
-              <input type="hidden" name="category" value={plan.category} form={saveFormId} />
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-bold text-navy">{plan.category}</p>
-                  <p className="text-sm text-muted">
-                    {money(progress)} toward {categoryTarget ? money(categoryTarget) : "no target"}
+        {plans.length > 0 ? (
+          <CardLayout>
+            {plans.map((plan) => {
+              const matching = trip.expenses.filter(
+                (expense) =>
+                  expense.category === plan.category &&
+                  expense.bookingStatus !== "Cancelled" &&
+                  (personShare(expense, person) > 0 || personPaid(expense, person) > 0),
+              );
+              const spend = categorySpend(trip.expenses, plan.category, person);
+              const categorySaved = Number(plan.saved ?? 0);
+              const categoryTarget = Number(plan.savingsTarget ?? 0);
+              const progress = spend + categorySaved;
+              return (
+                <Card key={plan.id} className="h-full">
+                  <input type="hidden" name="category" value={plan.category} form={saveFormId} />
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-navy">{plan.category}</p>
+                      <p className="text-sm text-muted">
+                        {money(progress)} toward {categoryTarget ? money(categoryTarget) : "no target"}
+                      </p>
+                    </div>
+                    <DeleteButton action={deletePersonSection} id={plan.id} />
+                  </div>
+                  <Bar value={categoryTarget ? progress : 0} max={categoryTarget || 1} color={color} />
+                  <p className="mt-1 text-xs text-muted">
+                    {money(spend)} paid + {money(categorySaved)} saved of{" "}
+                    {categoryTarget ? money(categoryTarget) : "no target"} · {pct(categoryTarget ? progress / categoryTarget : null)}
                   </p>
-                </div>
-                <DeleteButton action={deletePersonSection} id={plan.id} />
-              </div>
-              <Bar value={categoryTarget ? progress : 0} max={categoryTarget || 1} color={color} />
-              <p className="mt-1 text-xs text-muted">
-                {money(spend)} paid + {money(categorySaved)} saved of{" "}
-                {categoryTarget ? money(categoryTarget) : "no target"} · {pct(categoryTarget ? progress / categoryTarget : null)}
-              </p>
-              <div className="mt-3 grid gap-3">
-                <Field label="Saved" name={`saved:${plan.category}`} type="number" step="0.01" defaultValue={plan.saved} form={saveFormId} />
-                <Field label="Savings target" name={`target:${plan.category}`} type="number" step="0.01" defaultValue={plan.savingsTarget} form={saveFormId} />
-              </div>
-              <div className="mt-4 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">Expenses</p>
-                {matching.length === 0 ? <p className="text-sm text-muted">No matching expenses yet.</p> : null}
-                {matching.map((expense) => (
-                  <ExpenseStatusRow key={expense.id} expense={expense} person={person} />
-                ))}
-              </div>
-            </Card>
-          );
-        })}
-        </div>
+                  <div className="mt-3 grid gap-3">
+                    <Field label="Saved" name={`saved:${plan.category}`} type="number" step="0.01" defaultValue={plan.saved} form={saveFormId} />
+                    <Field
+                      label="Savings target"
+                      name={`target:${plan.category}`}
+                      type="number"
+                      step="0.01"
+                      defaultValue={plan.savingsTarget}
+                      form={saveFormId}
+                    />
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted">Expenses</p>
+                    {matching.length === 0 ? <p className="text-sm text-muted">No matching expenses yet.</p> : null}
+                    {matching.map((expense) => (
+                      <ExpenseStatusRow key={expense.id} expense={expense} person={person} />
+                    ))}
+                  </div>
+                </Card>
+              );
+            })}
+          </CardLayout>
+        ) : null}
 
         <button className="btn" type="submit" form={saveFormId}>
           Save {person} plans

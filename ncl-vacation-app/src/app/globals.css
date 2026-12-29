@@ -68,13 +68,38 @@ input[readonly] {
   }
 }
 
+.detail-card {
+  position: relative;
+}
+
+.detail-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 0.375rem;
+  background: var(--card-bar, transparent);
+  pointer-events: none;
+}
+
 button,
 a.btn {
   color: #fff;
 }
 
 button.details-toggle {
+  background: transparent;
   color: var(--navy);
+}
+
+button.view-toggle {
+  color: var(--navy);
+}
+
+button.view-toggle[aria-pressed="true"] {
+  color: #fff;
 }
 
 button.delete-link {

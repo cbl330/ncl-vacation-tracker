@@ -5,10 +5,12 @@ import { useMemo, useState } from "react";
 import { saveBookingVendor } from "@/app/actions";
 import { matchesQuery, SearchBar } from "@/components/SearchBar";
 import { Card, Field } from "@/components/ui";
+import { cardGridClass, useCardView } from "@/components/ViewToggle";
 import type { ComputedExpense } from "@/lib/calc";
 
 export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
   const [query, setQuery] = useState("");
+  const { view } = useCardView();
   const bookings = useMemo(
     () => expenses.filter((expense) => expense.confirmation.trim() || expense.bookingReference.trim()),
     [expenses],
@@ -32,7 +34,7 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
       <SearchBar value={query} onChange={setQuery} placeholder="Search bookings" label="Search bookings" />
       {bookings.length === 0 ? <Card>No bookings yet. Add a confirmation or booking number on an expense.</Card> : null}
       {bookings.length > 0 && visible.length === 0 ? <Card>No matching bookings.</Card> : null}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className={cardGridClass(view)}>
       {visible.map((expense) => (
         <Card key={expense.id} className="h-full">
           <div className="flex items-start justify-between gap-3">
@@ -58,7 +60,10 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
               </div>
             ) : null}
           </div>
-          <form action={saveBookingVendor} className="mt-4 grid gap-3">
+          <form
+            action={saveBookingVendor}
+            className={view === "list" ? "mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end" : "mt-4 grid gap-3"}
+          >
             <input type="hidden" name="id" value={expense.id} />
             <Field label="Vendor" name="vendor" defaultValue={expense.vendor} />
             <button className="btn" type="submit">

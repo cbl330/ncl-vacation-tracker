@@ -4,15 +4,33 @@ export function Card({
   children,
   className = "",
   topBar,
+  subgrid = false,
 }: {
   children: React.ReactNode;
   className?: string;
   topBar?: string;
+  subgrid?: boolean;
 }) {
+  if (subgrid) {
+    return (
+      <section
+        className={`detail-card row-span-2 grid min-w-0 grid-rows-subgrid overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${className}`}
+        style={
+          {
+            gridTemplateRows: "subgrid",
+            ...(topBar ? { "--card-bar": topBar } : {}),
+          } as React.CSSProperties
+        }
+      >
+        {children}
+      </section>
+    );
+  }
+
   return (
-    <section className={`overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${className}`}>
+    <section className={`flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${className}`}>
       {topBar ? <div className="h-1.5" style={{ background: topBar }} /> : null}
-      <div className="p-4">{children}</div>
+      <div className="flex flex-1 flex-col p-4">{children}</div>
     </section>
   );
 }

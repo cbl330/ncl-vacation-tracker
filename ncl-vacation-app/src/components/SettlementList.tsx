@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { DetailsAccordion } from "@/components/DetailsAccordion";
 import { matchesQuery, SearchBar } from "@/components/SearchBar";
 import { Card } from "@/components/ui";
+import { cardGridClass, useCardView } from "@/components/ViewToggle";
 import type { ComputedExpense, SettlementRow } from "@/lib/calc";
 import { money } from "@/lib/money";
 
@@ -16,6 +17,7 @@ export function SettlementList({
   expenses: ComputedExpense[];
 }) {
   const [query, setQuery] = useState("");
+  const { view } = useCardView();
   const expenseById = useMemo(() => new Map(expenses.map((expense) => [expense.id, expense])), [expenses]);
   const visible = useMemo(
     () =>
@@ -40,22 +42,24 @@ export function SettlementList({
       <SearchBar value={query} onChange={setQuery} placeholder="Search settlements" label="Search settlements" />
       {settlements.length === 0 ? <Card>No settlements yet.</Card> : null}
       {settlements.length > 0 && visible.length === 0 ? <Card>No matching settlements.</Card> : null}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className={cardGridClass(view)}>
       {visible.map((settlement) => {
         const expense = expenseById.get(settlement.expenseId);
         return (
-          <Card key={settlement.id} className="h-full">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">{settlement.providedBy}</p>
-                <h3 className="mt-1 font-bold text-navy">{settlement.description || settlement.type}</h3>
+          <Card key={settlement.id} subgrid>
+            <div className="px-4 pt-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted">{settlement.providedBy}</p>
+                  <h3 className="mt-1 font-bold text-navy">{settlement.description || settlement.type}</h3>
+                </div>
+                <Link href={`/settlements/${settlement.id}`} className="text-sm font-bold text-teal">
+                  Edit
+                </Link>
               </div>
-              <Link href={`/settlements/${settlement.id}`} className="text-sm font-bold text-teal">
-                Edit
-              </Link>
+              <p className="mt-3 text-sm font-medium text-muted">Amount</p>
+              <p className="mt-1 text-3xl font-bold tracking-tight text-navy">{money(Number(settlement.amount))}</p>
             </div>
-            <p className="mt-3 text-sm font-medium text-muted">Amount</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight text-navy">{money(Number(settlement.amount))}</p>
             <DetailsAccordion>
               <div className="space-y-2">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
