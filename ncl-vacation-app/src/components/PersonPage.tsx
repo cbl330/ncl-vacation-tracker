@@ -45,6 +45,7 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
       <div className="space-y-4">
         {plans.length === 0 ? <Card>No budget sections yet. Add a section to start tracking.</Card> : null}
 
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {plans.map((plan) => {
           const matching = trip.expenses.filter(
             (expense) =>
@@ -57,10 +58,10 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
           const categoryTarget = Number(plan.savingsTarget ?? 0);
           const progress = spend + categorySaved;
           return (
-            <Card key={plan.id}>
+            <Card key={plan.id} className="h-full">
               <input type="hidden" name="category" value={plan.category} form={saveFormId} />
               <div className="mb-3 flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <p className="font-bold text-navy">{plan.category}</p>
                   <p className="text-sm text-muted">
                     {money(progress)} toward {categoryTarget ? money(categoryTarget) : "no target"}
@@ -73,7 +74,7 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
                 {money(spend)} paid + {money(categorySaved)} saved of{" "}
                 {categoryTarget ? money(categoryTarget) : "no target"} · {pct(categoryTarget ? progress / categoryTarget : null)}
               </p>
-              <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <div className="mt-3 grid gap-3">
                 <Field label="Saved" name={`saved:${plan.category}`} type="number" step="0.01" defaultValue={plan.saved} form={saveFormId} />
                 <Field label="Savings target" name={`target:${plan.category}`} type="number" step="0.01" defaultValue={plan.savingsTarget} form={saveFormId} />
               </div>
@@ -87,6 +88,7 @@ export async function PersonPage({ person }: { person: "Liz" | "Bryce" }) {
             </Card>
           );
         })}
+        </div>
 
         <button className="btn" type="submit" form={saveFormId}>
           Save {person} plans

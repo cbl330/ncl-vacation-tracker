@@ -40,12 +40,13 @@ export function SettlementList({
       <SearchBar value={query} onChange={setQuery} placeholder="Search settlements" label="Search settlements" />
       {settlements.length === 0 ? <Card>No settlements yet.</Card> : null}
       {settlements.length > 0 && visible.length === 0 ? <Card>No matching settlements.</Card> : null}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {visible.map((settlement) => {
         const expense = expenseById.get(settlement.expenseId);
         return (
-          <Card key={settlement.id}>
+          <Card key={settlement.id} className="h-full">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">{settlement.providedBy}</p>
                 <h3 className="mt-1 font-bold text-navy">{settlement.description || settlement.type}</h3>
               </div>
@@ -56,7 +57,7 @@ export function SettlementList({
             <p className="mt-3 text-sm font-medium text-muted">Amount</p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-navy">{money(Number(settlement.amount))}</p>
             <DetailsAccordion>
-              <div className="max-w-md space-y-2">
+              <div className="space-y-2">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="text-muted">Date</span>
                   <span className="text-right font-bold text-navy">{settlement.settledOn || "No date"}</span>
@@ -76,6 +77,7 @@ export function SettlementList({
           </Card>
         );
       })}
+      </div>
     </div>
   );
 }

@@ -34,10 +34,11 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
     <div className="space-y-4">
       <SearchBar value={query} onChange={setQuery} placeholder="Search expenses" label="Search expenses" />
       {visible.length === 0 ? <Card>No matching expenses.</Card> : null}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {visible.map((expense) => (
-        <Card key={expense.id} topBar={paymentBar(expense.paymentStatus)}>
+        <Card key={expense.id} className="h-full" topBar={paymentBar(expense.paymentStatus)}>
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">{expense.code}</p>
               <h3 className="mt-1 font-bold text-navy">{expense.description}</h3>
             </div>
@@ -50,7 +51,7 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
           <p className="mt-1 text-sm text-muted">Paid {money(expense.totalPaid)}</p>
           {expense.reviewFlag ? <p className="mt-3 rounded-xl bg-amber-bg px-3 py-2 text-sm">{expense.reviewFlag}</p> : null}
           <DetailsAccordion>
-            <div className="max-w-md space-y-2">
+            <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-muted">Category</span>
                 <span className="text-right font-bold text-navy">{expense.category || "No category"}</span>
@@ -86,7 +87,7 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
                 </div>
               ) : null}
             </div>
-            <div className="mt-4 max-w-md space-y-2">
+            <div className="mt-4 space-y-2">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Shares</p>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span>Liz share</span>
@@ -98,7 +99,7 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
               </div>
             </div>
             {expense.notes.trim() ? (
-              <div className="mt-4 max-w-md">
+              <div className="mt-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">Notes</p>
                 <p className="mt-2 whitespace-pre-wrap text-sm text-navy">{expense.notes}</p>
               </div>
@@ -106,6 +107,7 @@ export function ExpenseList({ expenses }: { expenses: ComputedExpense[] }) {
           </DetailsAccordion>
         </Card>
       ))}
+      </div>
     </div>
   );
 }

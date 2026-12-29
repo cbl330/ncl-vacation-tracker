@@ -32,10 +32,11 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
       <SearchBar value={query} onChange={setQuery} placeholder="Search bookings" label="Search bookings" />
       {bookings.length === 0 ? <Card>No bookings yet. Add a confirmation or booking number on an expense.</Card> : null}
       {bookings.length > 0 && visible.length === 0 ? <Card>No matching bookings.</Card> : null}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {visible.map((expense) => (
-        <Card key={expense.id}>
+        <Card key={expense.id} className="h-full">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">{expense.code}</p>
               <h3 className="mt-1 font-bold text-navy">{expense.description}</h3>
             </div>
@@ -43,7 +44,7 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
               Edit expense
             </Link>
           </div>
-          <div className="mt-4 max-w-md space-y-2">
+          <div className="mt-4 space-y-2">
             {expense.confirmation.trim() ? (
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-muted">Confirmation #</span>
@@ -57,7 +58,7 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
               </div>
             ) : null}
           </div>
-          <form action={saveBookingVendor} className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <form action={saveBookingVendor} className="mt-4 grid gap-3">
             <input type="hidden" name="id" value={expense.id} />
             <Field label="Vendor" name="vendor" defaultValue={expense.vendor} />
             <button className="btn" type="submit">
@@ -66,6 +67,7 @@ export function BookingList({ expenses }: { expenses: ComputedExpense[] }) {
           </form>
         </Card>
       ))}
+      </div>
     </div>
   );
 }
