@@ -7,7 +7,7 @@ export function DetailsAccordion({ children }: { children: React.ReactNode }) {
   const panelId = useId();
 
   return (
-    <div className={`w-full px-4 pb-4 ${open ? "self-start" : "self-end"}`}>
+    <div className="w-full self-start px-4 pb-4">
       <div className="border-t border-line pt-3">
         <button
           type="button"
